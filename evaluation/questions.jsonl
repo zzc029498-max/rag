@@ -1,0 +1,6 @@
+{"question": "How does BM25 combine term frequency and document length to rank results?", "expected_sources": ["retrieval.md"]}
+{"question": "How does RRF combine vector retrieval and keyword rankings?", "expected_sources": ["retrieval.md"]}
+{"question": "How can queries be rewritten and retrieval rounds limited when evidence is insufficient?", "expected_sources": ["agent.md"]}
+{"question": "Does an existing citation id mean that the claim is correct?", "expected_sources": ["evaluation.md"]}
+{"question": "How can multi-round evidence retrieval improve complete evidence coverage, and how should model call costs be measured?", "expected_sources": ["agent.md", "evaluation.md"]}
+{"question": "How should Recall@k be evaluated when combining BM25 and embedding retrieval?", "expected_sources": ["retrieval.md", "evaluation.md"]}
