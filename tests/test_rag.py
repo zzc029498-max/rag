@@ -113,6 +113,17 @@ class RagTests(unittest.TestCase):
         self.assertEqual(len([s for s in result["trace"] if s["step"] == "retrieve"]), 1)
         self.assertEqual(model.calls, 2)
 
+    def test_planner_receives_remaining_query_budget(self):
+        def review(payload):
+            self.assertEqual(payload["max_follow_up_queries"], 1)
+            return {"sufficient": False, "queries": ["RRF", "Vector"]}
+
+        model = FakeModel([review, {"abstain": True, "claims": []}])
+        result = answer("BM25", self.retriever, model, query_budget=2)
+        queries = [step["query"] for step in result["trace"] if step["step"] == "retrieve"]
+        self.assertEqual(queries, ["BM25", "RRF"])
+        self.assertEqual(model.calls, 2)
+
     def test_dense_and_hybrid(self):
         (self.docs / "cat.txt").write_text("cat", encoding="utf-8")
         client = FakeEmbedding()

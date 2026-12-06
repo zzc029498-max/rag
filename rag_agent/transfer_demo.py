@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from skill_transfer.engine import Library, Skill, evaluate, optimize, select
 
-from .core import REVIEW_PROMPT, Retriever, build_index
+from .core import BUDGETED_REVIEW_PROMPT, Retriever, build_index
 from .skills import CAPABILITIES, SEED_TEXT, TASK_TYPE, load_cases, project_adapter
 
 EDIT = "List each unanswered subquestion and search for the policy or concept that answers it."
@@ -29,7 +29,7 @@ class ScriptedChat:
     def chat(self, system, payload):
         self.calls += 1
         question = payload["question"]
-        if system.startswith(REVIEW_PROMPT):
+        if system.startswith(BUDGETED_REVIEW_PROMPT):
             query = QUERIES[self.by_question[question]] if EDIT in system else question + " overview"
             return {"sufficient": False, "reason": "A second subquestion needs evidence.",
                     "queries": [query]}
