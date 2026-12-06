@@ -1,0 +1,1 @@
+{"id":"product-validation","question":"Where do Atlas owners request a CSV export of saved records, and when does its download link expire?","required_evidence":[{"source":"export.md","text":"request a CSV export from the Export screen"},{"source":"expiry.md","text":"expire exactly 24 hours after creation"}]}

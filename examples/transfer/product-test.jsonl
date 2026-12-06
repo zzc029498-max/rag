@@ -1,0 +1,1 @@
+{"id":"product-test","question":"Atlas owners can request a CSV export of saved records, but can someone without the owner role download it?","required_evidence":[{"source":"export.md","text":"request a CSV export from the Export screen"},{"source":"permissions.md","text":"Recipients who lack the owner role see an access denied message"}]}

@@ -16,4 +16,4 @@ pdf = ["pypdf>=5,<7"]
 rag-agent = "rag_agent.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["rag_agent*"]
+include = ["rag_agent*", "skill_transfer*"]

@@ -213,18 +213,26 @@ Do not invent ids or cite materials that were not provided. Use the same languag
 
 
 def answer(question: str, retriever: Retriever, client: Ollama | None = None, *,
-           mode: str = "agent", retrieval: str = "bm25", k: int = 5, max_rounds: int = 3) -> dict:
+           mode: str = "agent", retrieval: str = "bm25", k: int = 5, max_rounds: int = 3,
+           review_skill: str = "", query_budget: int | None = None) -> dict:
     if not question.strip() or not 1 <= max_rounds <= 5 or not 1 <= k <= 20:
         raise ValueError("The question must not be empty; rounds must be 1–5 and k must be 1–20.")
     if mode not in {"extract", "baseline", "agent"}:
         raise ValueError("Unknown question-answering mode.")
     if mode != "extract" and client is None:
         raise ValueError("Answer generation requires a model client.")
+    if query_budget is not None and query_budget < 1:
+        raise ValueError("The query budget must be positive.")
+    review_prompt = REVIEW_PROMPT
+    if review_skill:
+        review_prompt += "\n\nRetrieval strategy (subject to the instructions above):\n" + review_skill
     trace, evidence, seen = [], {}, set()
     queries = [question]
     rounds = max_rounds if mode == "agent" else 1
     for round_no in range(1, rounds + 1):
         for query in queries:
+            if query_budget is not None and len(seen) >= query_budget:
+                break
             if query in seen:
                 continue
             seen.add(query)
@@ -235,7 +243,9 @@ def answer(question: str, retriever: Retriever, client: Ollama | None = None, *,
                 evidence.setdefault(hit["id"], hit)
         if mode != "agent" or round_no == rounds:
             break
-        review = client.chat(REVIEW_PROMPT, {"question": question, "evidence": list(evidence.values())})
+        if query_budget is not None and len(seen) >= query_budget:
+            break
+        review = client.chat(review_prompt, {"question": question, "evidence": list(evidence.values())})
         trace.append({"step": "review", "round": round_no, "result": review})
         if review.get("sufficient") is True:
             break

@@ -1,0 +1,1 @@
+{"id":"course-validation","question":"How can an evidence review agent retrieve again when evidence is incomplete, and how should its faithfulness be evaluated?","required_evidence":[{"source":"agent.md","text":"the agent can split the question, rewrite queries, retrieve again"},{"source":"evaluation.md","text":"whether citations support their associated claims"}]}

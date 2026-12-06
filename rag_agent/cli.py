@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import json
 import os
@@ -6,6 +8,7 @@ import time
 from pathlib import Path
 
 from .core import Ollama, Retriever, answer, build_index
+from .skills import add_commands, read_skill, run_command
 
 
 def emit(value: dict, output: str | None = None):
@@ -72,9 +75,13 @@ def main():
                                  else ["extract", "baseline", "agent"], default="search" if name == "evaluate" else "agent")
         if name == "evaluate":
             command.add_argument("--cases", default="evaluation/questions.jsonl")
+        if name == "ask":
+            command.add_argument("--skill", type=Path)
+            command.add_argument("--query-budget", type=int)
+    add_commands(sub)
     args = parser.parse_args()
     try:
-        client = Ollama(getattr(args, "model", ""), args.base_url)
+        client = Ollama(getattr(args, "model", None) or os.environ.get("OLLAMA_MODEL", ""), args.base_url)
         if args.command == "ingest":
             result = build_index(args.folder, Path(args.db), size=args.chunk_size, overlap=args.overlap,
                                  client=client, embedding_model=args.embedding_model)
@@ -85,8 +92,14 @@ def main():
             if args.command == "search":
                 result = {"sources": retriever.search(args.question, args.k, args.retrieval)}
             elif args.command == "ask":
+                if args.skill and args.mode != "agent":
+                    raise ValueError("--skill requires --mode agent.")
                 result = answer(args.question, retriever, client, mode=args.mode,
-                                retrieval=args.retrieval, k=args.k, max_rounds=args.rounds)
+                                retrieval=args.retrieval, k=args.k, max_rounds=args.rounds,
+                                review_skill=read_skill(args.skill) if args.skill else "",
+                                query_budget=args.query_budget)
+            elif args.command.startswith("skill-"):
+                result = run_command(args, retriever, client)
             else:
                 result = evaluate(args, retriever, client)
         emit(result, getattr(args, "output", None))

@@ -1,0 +1,1 @@
+{"id":"course-train","question":"How does BM25 rank exact terms, and how can I verify that a citation actually supports an answer?","required_evidence":[{"source":"retrieval.md","text":"term frequency, inverse document frequency"},{"source":"evaluation.md","text":"whether citations support their associated claims"}]}
